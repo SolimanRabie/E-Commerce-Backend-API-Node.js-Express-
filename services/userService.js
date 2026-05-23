@@ -1,0 +1,109 @@
+//****** imports start********* */
+const asyncHandler = require('express-async-handler');
+const sharp = require('sharp');
+const bcrypt = require('bcryptjs');
+// eslint-disable-next-line import/no-unresolved
+const { v4: uuidv4 } = require('uuid');
+const ApiError = require('../utils/apiError');
+
+const Factory = require('./handlerFactory');
+const { uploadSingleImage } = require('../middelWares/uploadImageMiddelware');
+
+const User = require('../models/userModel');
+//****** imports End********* */
+
+//****** Multer Uploades Start *********/
+exports.uploadUserImage = uploadSingleImage('profileImg');
+//****** Multer Uploades End *********/
+
+//***** Sharp Middelware for resizing Start******/
+exports.resizeImage = asyncHandler(async (req, res, next) => {
+  const fileName = `User-${uuidv4()}-${Date.now()}.jpeg`;
+  if (req.file) {
+    await sharp(req.file.buffer)
+      .resize(400, 400)
+      .toFormat('jpeg')
+      .jpeg({ quality: 90 })
+      .toFile(`uploads/Users/${fileName}`);
+
+    // Save Image in DB
+    req.body.profileImg = fileName;
+  }
+  next();
+});
+//***** Sharp Middelware for resizing End******/
+
+//****** Get Users start********/
+// @ Route Get /api/v1/users
+// @ Access private
+exports.getUsers = Factory.getAll(User);
+//****** Get Users End********/
+
+//****** Get Spicified User Start*******/
+// @ Route Get /api/v1/users/:id
+// @ Access private
+exports.getUser = Factory.getOne(User);
+//****** Get Spicified User End*******/
+
+//******* Create User start*********/
+// @ Route Post /api/v1/users
+// @ Access Private
+exports.createUser = Factory.createOne(User);
+//******* Create User End*********/
+
+//******* Update User Start*******/
+// @ Route Put /api/v1/users/:id
+// @ Access Private
+exports.updateUser = asyncHandler(async (req, res, next) => {
+  const document = await User.findByIdAndUpdate(
+    req.params.id,
+    {
+      name: req.body.name,
+      slug: req.body.slug,
+      phone: req.body.phone,
+      email: req.body.email,
+      profileImg: req.body.profileImg,
+      role: req.body.role,
+    },
+    {
+      new: true,
+    },
+  );
+
+  if (!document) {
+    return next(
+      new ApiError(`cat'n find this brand of id : ${req.params.id}`, 404),
+    );
+  }
+  res.status(200).json({ data: document });
+});
+//******* Update User End*******/
+
+//******* Update User Password Start*******/
+// @ Route Put /api/v1/users/:id
+// @ Access Private
+exports.changeUserPassword = asyncHandler(async (req, res, next) => {
+  const document = await User.findByIdAndUpdate(
+    req.params.id,
+    {
+      password: await bcrypt.hash(req.body.password, 12),
+    },
+    {
+      new: true,
+    },
+  );
+
+  if (!document) {
+    return next(
+      new ApiError(`cat'n find this brand of id : ${req.params.id}`, 404),
+    );
+  }
+  res.status(200).json({ data: document });
+});
+//******* Update User Password End*******/
+
+//******* Delete User Start*******/
+// @ Route post /api/v1/users/:id
+// @ Access Private
+exports.deleteUser = Factory.deleteOne(User);
+//******* Delete Brand End*******/

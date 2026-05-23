@@ -1,9 +1,10 @@
 //****** imports start********* */
 const asyncHandler = require('express-async-handler');
+const sharp = require('sharp');
+// eslint-disable-next-line import/no-unresolved
+const { v4: uuidv4 } = require('uuid');
 const Factory = require('./handlerFactory');
 const { uploadSingleImage } = require('../middelWares/uploadImageMiddelware');
-const sharp = require('sharp');
-const { v4: uuidv4 } = require('uuid');
 
 const Brand = require('../models/brandModel');
 //****** imports End********* */
