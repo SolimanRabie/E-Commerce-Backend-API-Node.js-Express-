@@ -3,7 +3,13 @@ const express = require('express');
 const router = express.Router();
 
 //******** Import start *********/
-const { signup, login, forgotPassword } = require('../services/authService');
+const {
+  signup,
+  login,
+  forgotPassword,
+  verifyPassResetCode,
+  resetPassword,
+} = require('../services/authService');
 
 //*******validation middelware start*****//
 const {
@@ -16,6 +22,8 @@ const {
 router.post('/signup', signupValidator, signup);
 router.post('/login', loginValidator, login);
 router.post('/forgotPassword', forgotPassword);
+router.post('/verifyResetCode', verifyPassResetCode);
+router.put('/resetPassword', resetPassword);
 //**Routre '/' End***/
 
 //**Route '/:id'  Start***/

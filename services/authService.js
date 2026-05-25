@@ -5,7 +5,7 @@ const bcrypt = require('bcryptjs');
 const asyncHandler = require('express-async-handler');
 const ApiError = require('../utils/apiError');
 const User = require('../models/userModel');
-
+const sendEmail = require('../utils/sendEmail');
 // ***Create Token Start***//
 const createToken = (payload) =>
   jwt.sign({ userId: payload }, process.env.JWT_SECRET_KEY, {
@@ -158,5 +158,83 @@ exports.forgotPassword = asyncHandler(async (req, res, next) => {
   user.passwordResetVerified = false;
 
   await user.save();
+  // (3)
+  const message = `HI ${user.name} \n we recived a request to reset the password on your E-shop account\n${resetCode}\n enter this code to complete the reset\n
+  Thanks to helping us to make your account secure\nthe E-shop Team`;
+  try {
+    await sendEmail({
+      email: user.email,
+      subject: 'your password reset code (valid for 10 min)',
+      message,
+    });
+  } catch (err) {
+    user.passwordRestCode = undefined;
+    user.passwordRestExpires = undefined;
+    user.passwordResetVerified = undefined;
+    return next(new ApiError('there is an error in sending email', 500));
+  }
+
+  res
+    .status(200)
+    .json({ status: 'success', message: 'Reset code sent to email' });
 });
 //******Forget password End********/
+
+//******verfiy password reset code start********/
+// @ Route Post /api/v1/auth/verifyResetCode
+// @ Access Public
+exports.verifyPassResetCode = asyncHandler(async (req, res, next) => {
+  // 1) Get user based on resetCode
+  // 2) reset code valid
+  const hashedResetCode = createHash('sha256')
+    .update(req.body.resetCode)
+    .digest('hex');
+  console.log('resetCode', req.body.resetCode);
+  console.log('hashedResetCode', hashedResetCode);
+
+  const user = await User.findOne({
+    passwordRestCode: hashedResetCode,
+    passwordRestExpires: { $gt: Date.now() },
+  });
+  if (!user) {
+    return next(new ApiError('reset code invalid or expired'));
+  }
+  //(2)
+  user.passwordResetVerified = true;
+  await user.save();
+  res.status(200).json({ status: 'success' });
+});
+//******verfiy password reset code End********/
+
+//******reset password start********/
+// @ Route Post /api/v1/auth/verifyResetCode
+// @ Access Public
+exports.resetPassword = asyncHandler(async (req, res, next) => {
+  // 1) Get user based on eamil
+  // 2) check if reset code verufied
+  // 3) if every thing is okay generate new token
+
+  // (1)
+  const user = await User.findOne({ email: req.body.email });
+  if (!user) {
+    return new ApiError(
+      `there is no user with this eamil: ${req.body.email}`,
+      404,
+    );
+  }
+  // (2)
+  if (!user.passwordResetVerified) {
+    return new ApiError('this reset code is not verifyied', 400);
+  }
+  user.password = req.body.newPassword;
+
+  user.passwordRestCode = undefined;
+  user.passwordRestExpires = undefined;
+  user.passwordResetVerified = undefined;
+
+  await user.save();
+  // (3)
+  const token = createToken(user._id);
+  res.status(200).json({ token });
+});
+//******reset password End********/
