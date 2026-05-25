@@ -1,3 +1,4 @@
+const { createHash } = require('node:crypto');
 // eslint-disable-next-line import/no-extraneous-dependencies, import/order
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
@@ -119,8 +120,7 @@ exports.protect = asyncHandler(async (req, res, next) => {
 //****** verify token to access protect data start********/
 
 //******Access Allowed start********/
-// @ Route Get /api/v1/auth/login
-// @ Access Public
+// @ permission only for spacific roles
 // (...roles) => ['admin' , 'manger']
 exports.allowedTo = (...roles) =>
   asyncHandler(async (req, res, next) => {
@@ -132,3 +132,31 @@ exports.allowedTo = (...roles) =>
     next();
   });
 //******Access Allowed End********/
+
+//******Forget password start********/
+// @ Route Post /api/v1/auth/forgotPassword
+// @ Access Public
+exports.forgotPassword = asyncHandler(async (req, res, next) => {
+  // 1) Get user by email
+  // 2) If user exist , Generate encripted "Hashed" reset random 6 digits and save it in the DB
+  // 3) Send the reset code via email
+
+  // (1)
+  const user = await User.findOne({ email: req.body.email });
+  if (!user) {
+    return next(new ApiError('there is no user with this eamil ', 404));
+  }
+  // (2) -- toString -> to hash it by crypto
+  const resetCode = Math.floor(100000 + Math.random() * 900000).toString();
+  const hashedResetCode = createHash('sha256').update(resetCode).digest('hex');
+  console.log('resetCode', resetCode);
+  console.log('hashedResetCode', hashedResetCode);
+  // Save Hashed password reset code into DB
+  user.passwordRestCode = hashedResetCode;
+  // Add expiration time for password reset code (10 min)
+  user.passwordRestExpires = Date.now() + 10 * 60 * 1000;
+  user.passwordResetVerified = false;
+
+  await user.save();
+});
+//******Forget password End********/

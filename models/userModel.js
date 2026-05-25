@@ -26,6 +26,9 @@ const userSchema = new mongoose.Schema(
       minlength: [6, 'to short password'],
     },
     passwordChangedAt: Date,
+    passwordRestCode: String,
+    passwordRestExpires: Date,
+    passwordResetVerified: Boolean,
     role: {
       type: String,
       enum: ['user', 'admin'],
