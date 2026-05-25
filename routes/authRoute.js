@@ -3,14 +3,18 @@ const express = require('express');
 const router = express.Router();
 
 //******** Import start *********/
-const { signup } = require('../services/authService');
+const { signup, login } = require('../services/authService');
 
 //*******validation middelware start*****//
-const { signupValidator } = require('../utils/validators/authValidator');
+const {
+  signupValidator,
+  loginValidator,
+} = require('../utils/validators/authValidator');
 //*******validation middelware start*****//
 
 //**Routre '/' Start***/
-router.route('/signup').post(signupValidator, signup); //** Create category */
+router.route('/signup').post(signupValidator, signup);
+router.route('/login').post(loginValidator, login);
 //**Routre '/' End***/
 
 //**Route '/:id'  Start***/

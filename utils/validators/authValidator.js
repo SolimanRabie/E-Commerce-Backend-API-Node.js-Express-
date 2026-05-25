@@ -1,5 +1,4 @@
-const { check, body } = require('express-validator');
-const bcrypt = require('bcryptjs');
+const { check } = require('express-validator');
 const slugify = require('slugify');
 const validatorMiddelware = require('../../middelWares/validatorMiddelware');
 // user model
@@ -45,6 +44,22 @@ exports.signupValidator = [
   check('passwordConfirm')
     .notEmpty()
     .withMessage('password confirmation required'),
+
+  validatorMiddelware,
+];
+
+// login
+exports.loginValidator = [
+  check('email')
+    .notEmpty()
+    .withMessage('email is required')
+    .isEmail()
+    .withMessage('invalid email address'),
+  check('password')
+    .notEmpty()
+    .withMessage('password required')
+    .isLength({ min: 6 })
+    .withMessage('password must be at least 6 char'),
 
   validatorMiddelware,
 ];

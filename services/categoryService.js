@@ -22,14 +22,16 @@ exports.uploadCategoryImage = uploadSingleImage('image');
 //***** Sharp Middelware for resizing Start******/
 exports.resizeImage = asyncHandler(async (req, res, next) => {
   const fileName = `category-${uuidv4()}-${Date.now()}.jpeg`;
-  await sharp(req.file.buffer)
-    .resize(600, 600)
-    .toFormat('jpeg')
-    .jpeg({ quality: 90 })
-    .toFile(`uploads/categories/${fileName}`);
+  if (req.file) {
+    await sharp(req.file.buffer)
+      .resize(600, 600)
+      .toFormat('jpeg')
+      .jpeg({ quality: 90 })
+      .toFile(`uploads/categories/${fileName}`);
 
-  // Save Image in DB
-  req.body.image = fileName;
+    // Save Image in DB
+    req.body.image = fileName;
+  }
   next();
 });
 //***** Sharp Middelware for resizing End******/
@@ -48,19 +50,19 @@ exports.getCategory = Factory.getOne(Category);
 
 //******* Create Catrogry start*********/
 // @ Route Post /api/v1/category
-// @ Access Private
+// @ Access Private/Admin-Manger
 exports.createCategory = Factory.createOne(Category);
 //******* Create Category End*********/
 
 //******* Update Category Start*******/
 // @ Route Put /api/v1/Categories/:id
-// @ Access Private
+// @ Access Private/Admin-Manger
 exports.updateCategory = Factory.updateOne(Category);
 
 //******* Update Category End*******/
 
 //******* Delete Category Start*******/
 // @ Route post /api/v1/Categories/:id
-// @ Access Private
+// @ Access Private/Admin
 exports.deleletedCategory = Factory.deleteOne(Category);
 //******* Delete Category End*******/

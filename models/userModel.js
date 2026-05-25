@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 
 const userSchema = new mongoose.Schema(
   {
@@ -25,6 +25,7 @@ const userSchema = new mongoose.Schema(
       required: [true, 'password is required'],
       minlength: [6, 'to short password'],
     },
+    passwordChangedAt: Date,
     role: {
       type: String,
       enum: ['user', 'admin'],

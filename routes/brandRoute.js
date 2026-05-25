@@ -1,4 +1,5 @@
 const express = require('express');
+const authService = require('../services/authService');
 
 const router = express.Router();
 
@@ -35,15 +36,34 @@ router.use('/:categoryId/subcategories', subCategoriesRoute);
 router
   .route('/')
   .get(getBrands) //** get getBrands */
-  .post(uploadBrandImage, resizeImage, createBrandValidator, createBrand); //** Create category */
+  .post(
+    authService.protect,
+    authService.allowedTo('admin', 'manger'),
+    uploadBrandImage,
+    resizeImage,
+    createBrandValidator,
+    createBrand,
+  ); //** Create category */
 //**Routre '/' End***/
 
 //**Route '/:id'  Start***/
 router
   .route('/:id')
   .get(getBrandValidator, getBrand) //** get spicified Brand */
-  .put(uploadBrandImage, resizeImage, updateBrandValidator, updateBrand) //**Update Brand
-  .delete(deleteBrandValidator, deletebrand); //**Delete Brand
+  .put(
+    authService.protect,
+    authService.allowedTo('admin', 'manger'),
+    uploadBrandImage,
+    resizeImage,
+    updateBrandValidator,
+    updateBrand,
+  ) //**Update Brand
+  .delete(
+    authService.protect,
+    authService.allowedTo('admin'),
+    deleteBrandValidator,
+    deletebrand,
+  ); //**Delete Brand
 //**Route '/:id' End***/
 
 //********* Routes end***********//

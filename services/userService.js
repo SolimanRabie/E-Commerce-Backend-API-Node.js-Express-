@@ -35,25 +35,25 @@ exports.resizeImage = asyncHandler(async (req, res, next) => {
 
 //****** Get Users start********/
 // @ Route Get /api/v1/users
-// @ Access private
+// @ Access private/Admin
 exports.getUsers = Factory.getAll(User);
 //****** Get Users End********/
 
 //****** Get Spicified User Start*******/
 // @ Route Get /api/v1/users/:id
-// @ Access private
+// @ Access private/Admin
 exports.getUser = Factory.getOne(User);
 //****** Get Spicified User End*******/
 
 //******* Create User start*********/
 // @ Route Post /api/v1/users
-// @ Access Private
+// @ Access Private/Admin
 exports.createUser = Factory.createOne(User);
 //******* Create User End*********/
 
 //******* Update User Start*******/
 // @ Route Put /api/v1/users/:id
-// @ Access Private
+// @ Access Private/Admin
 exports.updateUser = asyncHandler(async (req, res, next) => {
   const document = await User.findByIdAndUpdate(
     req.params.id,
@@ -81,12 +81,13 @@ exports.updateUser = asyncHandler(async (req, res, next) => {
 
 //******* Update User Password Start*******/
 // @ Route Put /api/v1/users/:id
-// @ Access Private
+// @ Access public
 exports.changeUserPassword = asyncHandler(async (req, res, next) => {
   const document = await User.findByIdAndUpdate(
     req.params.id,
     {
       password: await bcrypt.hash(req.body.password, 12),
+      passwordChangedAt: Date.now(),
     },
     {
       new: true,
@@ -104,6 +105,6 @@ exports.changeUserPassword = asyncHandler(async (req, res, next) => {
 
 //******* Delete User Start*******/
 // @ Route post /api/v1/users/:id
-// @ Access Private
+// @ Access Private/Admin
 exports.deleteUser = Factory.deleteOne(User);
 //******* Delete Brand End*******/

@@ -1,4 +1,5 @@
 const express = require('express');
+const authService = require('../services/authService');
 
 const router = express.Router();
 
@@ -36,8 +37,15 @@ const {
 //**Routre '/' Start***/
 router
   .route('/')
-  .get(getUsers) //** get getUsers */
-  .post(uploadUserImage, resizeImage, createUsersValidator, createUser); //** Create category */
+  .get(authService.protect, authService.allowedTo('admin'), getUsers) //** get getUsers */
+  .post(
+    authService.protect,
+    authService.allowedTo('admin'),
+    uploadUserImage,
+    resizeImage,
+    createUsersValidator,
+    createUser,
+  ); //** Create category */
 //**Routre '/' End***/
 
 //**Route '/:id'  Start***/
@@ -50,9 +58,26 @@ router.put(
 );
 router
   .route('/:id')
-  .get(getUserValidator, getUser) //** get spicified User */
-  .put(uploadUserImage, resizeImage, updateUsersValidator, updateUser) //**Update User
-  .delete(deleteUsersValidator, deleteUser); //**Delete Brand
+  .get(
+    authService.protect,
+    authService.allowedTo('admin'),
+    getUserValidator,
+    getUser,
+  ) //** get spicified User */
+  .put(
+    authService.protect,
+    authService.allowedTo('admin'),
+    uploadUserImage,
+    resizeImage,
+    updateUsersValidator,
+    updateUser,
+  ) //**Update User
+  .delete(
+    authService.protect,
+    authService.allowedTo('admin'),
+    deleteUsersValidator,
+    deleteUser,
+  ); //**Delete Brand
 //**Route '/:id' End***/
 
 //********* Routes end***********//
