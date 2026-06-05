@@ -1,4 +1,5 @@
 const express = require('express');
+const authService = require('../services/authService');
 
 const router = express.Router();
 
@@ -31,6 +32,8 @@ router
   .route('/')
   .get(getProducts)
   .post(
+    authService.protect,
+    authService.allowedTo('admin', 'manger'),
     uploadProductsImages,
     resizeProductImage,
     createProductsValidator,
@@ -41,11 +44,18 @@ router
   .route('/:id')
   .get(getProductValidator, getProduct)
   .put(
+    authService.protect,
+    authService.allowedTo('admin', 'manger'),
     uploadProductsImages,
     resizeProductImage,
     updateProductValidator,
     updateProduct,
   )
-  .delete(deleteProductValidator, deleletedProduct);
+  .delete(
+    authService.protect,
+    authService.allowedTo('admin'),
+    deleteProductValidator,
+    deleletedProduct,
+  );
 
 module.exports = router;

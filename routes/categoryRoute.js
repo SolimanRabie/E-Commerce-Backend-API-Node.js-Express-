@@ -22,6 +22,10 @@ const {
 } = require('../utils/validators/categoryValidator');
 //*******validation middelware End*****//
 
+//*******Auth services start *****/
+const authService = require('../services/authService');
+//*******Auth services end *****/
+
 //******* Nested Route Start********/
 const subCategoriesRoute = require('./subCategoryRoute');
 //******* Nested Route End********/
@@ -36,6 +40,8 @@ router
   .route('/')
   .get(getCategories) //** get getCategories */
   .post(
+    authService.protect,
+    authService.allowedTo('admin', 'manger'),
     uploadCategoryImage,
     resizeImage,
     createCategoryValidator,
@@ -48,12 +54,19 @@ router
   .route('/:id')
   .get(getCategoryValidator, getCategory) //** get spicified category */
   .put(
+    authService.protect,
+    authService.allowedTo('admin', 'manger'),
     uploadCategoryImage,
     resizeImage,
     updateCategoryValidator,
     updateCategory,
   ) //**Update Category
-  .delete(deleteCategoryValidator, deleletedCategory); //**Delete Category
+  .delete(
+    authService.protect,
+    authService.allowedTo('admin'),
+    deleteCategoryValidator,
+    deleletedCategory,
+  ); //**Delete Category
 //**Route '/:id' End***/
 
 //********* Routes end***********//

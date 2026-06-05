@@ -1,4 +1,5 @@
 const express = require('express');
+const authService = require('../services/authService');
 
 const router = express.Router({ mergeParams: true });
 
@@ -26,12 +27,28 @@ const {
 
 router
   .route('/')
-  .post(setCategoryIdToBody, createSubCategoryValidator, createSubCategory)
+  .post(
+    authService.protect,
+    authService.allowedTo('admin', 'manger'),
+    setCategoryIdToBody,
+    createSubCategoryValidator,
+    createSubCategory,
+  )
   .get(createFilterObj, getSubCategories);
 router
   .route('/:id')
   .get(getsubCategoryValidator, getSubCategory)
-  .put(updatesubCategoryValidator, updateSubCategory)
-  .delete(deletesubCategoryValidator, deleletedSubCategory);
+  .put(
+    authService.protect,
+    authService.allowedTo('admin', 'manger'),
+    updatesubCategoryValidator,
+    updateSubCategory,
+  )
+  .delete(
+    authService.protect,
+    authService.allowedTo('admin'),
+    deletesubCategoryValidator,
+    deleletedSubCategory,
+  );
 
 module.exports = router;
