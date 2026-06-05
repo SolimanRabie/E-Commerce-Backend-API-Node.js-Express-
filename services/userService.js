@@ -8,7 +8,7 @@ const ApiError = require('../utils/apiError');
 
 const Factory = require('./handlerFactory');
 const { uploadSingleImage } = require('../middelWares/uploadImageMiddelware');
-
+const createToken = require('../utils/createToken');
 const User = require('../models/userModel');
 //****** imports End********* */
 
@@ -108,3 +108,32 @@ exports.changeUserPassword = asyncHandler(async (req, res, next) => {
 // @ Access Private/Admin
 exports.deleteUser = Factory.deleteOne(User);
 //******* Delete Brand End*******/
+
+//****** Get Logged Data Start*******/
+// @ Route Get /api/v1/users/getMe
+// @ Access private/protected user
+exports.getLoggedUserData = asyncHandler(async (req, res, next) => {
+  req.params.id = req.user._id;
+  next();
+});
+//****** Get Logged Data Start*******/
+
+//****** Update User Logged Password  Start*******/
+// @ Route Get /api/v1/users/updateMyPassword
+// @ Access private/protected user
+exports.updateLoggedUserPassword = asyncHandler(async (req, res, next) => {
+  // 1) update user Password based on user payload (req.user._id)
+  const user = await User.findByIdAndUpdate(
+    req.user._id,
+    {
+      password: await bcrypt.hash(req.body.password, 12),
+      passwordChangedAt: Date.now(),
+    },
+    { new: true },
+  );
+
+  // 2) Generate Token
+  const token = createToken(user._id);
+  res.status(200).json({ data: user, token });
+});
+//****** Update User Logged Password  End*******/

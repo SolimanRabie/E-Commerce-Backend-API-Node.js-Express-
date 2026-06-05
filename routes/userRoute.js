@@ -13,6 +13,8 @@ const {
   uploadUserImage,
   resizeImage,
   changeUserPassword,
+  getLoggedUserData,
+  updateLoggedUserPassword,
 } = require('../services/userService');
 
 //*******validation middelware start*****//
@@ -25,27 +27,28 @@ const {
 } = require('../utils/validators/usersValidator');
 //*******validation middelware start*****//
 
-//******* Nested Route Start********/
-// const subCategoriesRoute = require('./subCategoryRoute');
-//******* Nested Route End********/
+// @ get user logged data ... "user can reach to it's own data"
+router.get('/getMe', authService.protect, getLoggedUserData, getUser);
+
+// @ Update user logged pasword ...
+router.put(
+  '/updateMyPassword',
+  authService.protect,
+  updateLoggedUserPassword,
+  updateUser,
+);
+
+// @ Apply auth in all the blew routes
+router.use(authService.protect, authService.allowedTo('admin', 'manger'));
 
 //******** Import End *********/
 
 //********* Routes Start***********//
-// router.use('/:categoryId/subcategories', subCategoriesRoute);
-
 //**Routre '/' Start***/
 router
   .route('/')
-  .get(authService.protect, authService.allowedTo('admin'), getUsers) //** get getUsers */
-  .post(
-    authService.protect,
-    authService.allowedTo('admin'),
-    uploadUserImage,
-    resizeImage,
-    createUsersValidator,
-    createUser,
-  ); //** Create category */
+  .get(getUsers) //** get getUsers */
+  .post(uploadUserImage, resizeImage, createUsersValidator, createUser);
 //**Routre '/' End***/
 
 //**Route '/:id'  Start***/
@@ -58,26 +61,9 @@ router.put(
 );
 router
   .route('/:id')
-  .get(
-    authService.protect,
-    authService.allowedTo('admin'),
-    getUserValidator,
-    getUser,
-  ) //** get spicified User */
-  .put(
-    authService.protect,
-    authService.allowedTo('admin'),
-    uploadUserImage,
-    resizeImage,
-    updateUsersValidator,
-    updateUser,
-  ) //**Update User
-  .delete(
-    authService.protect,
-    authService.allowedTo('admin'),
-    deleteUsersValidator,
-    deleteUser,
-  ); //**Delete Brand
+  .get(getUserValidator, getUser) //** get spicified User */
+  .put(uploadUserImage, resizeImage, updateUsersValidator, updateUser) //**Update User
+  .delete(deleteUsersValidator, deleteUser);
 //**Route '/:id' End***/
 
 //********* Routes end***********//

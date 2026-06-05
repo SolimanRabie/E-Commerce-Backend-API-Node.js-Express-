@@ -6,13 +6,7 @@ const asyncHandler = require('express-async-handler');
 const ApiError = require('../utils/apiError');
 const User = require('../models/userModel');
 const sendEmail = require('../utils/sendEmail');
-// ***Create Token Start***//
-const createToken = (payload) =>
-  jwt.sign({ userId: payload }, process.env.JWT_SECRET_KEY, {
-    expiresIn: process.env.JWT_EXPIRE_TIME,
-  });
-
-// ***Create Token End***//
+const createToken = require('../utils/createToken');
 
 //****** Signup start********/
 // @ Route Get /api/v1/auth/signup
