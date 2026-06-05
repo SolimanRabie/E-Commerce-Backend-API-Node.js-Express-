@@ -15,6 +15,7 @@ const {
   changeUserPassword,
   getLoggedUserData,
   updateLoggedUserPassword,
+  updateLoggedUserData,
 } = require('../services/userService');
 
 //*******validation middelware start*****//
@@ -24,22 +25,23 @@ const {
   updateUsersValidator,
   deleteUsersValidator,
   changeUserPasswordValidator,
+  updateLoggedUserDataValidator,
 } = require('../utils/validators/usersValidator');
-//*******validation middelware start*****//
+//*******validation middelware End*****//
+
+// @ Apply Protect in all the blew routes
+router.use(authService.protect);
 
 // @ get user logged data ... "user can reach to it's own data"
-router.get('/getMe', authService.protect, getLoggedUserData, getUser);
+router.get('/getMe', getLoggedUserData, getUser);
 
 // @ Update user logged pasword ...
-router.put(
-  '/updateMyPassword',
-  authService.protect,
-  updateLoggedUserPassword,
-  updateUser,
-);
+router.put('/updateMyPassword', updateLoggedUserPassword);
+// @ Update user logged Data ...
+router.put('/updateMe', updateLoggedUserDataValidator, updateLoggedUserData);
 
 // @ Apply auth in all the blew routes
-router.use(authService.protect, authService.allowedTo('admin', 'manger'));
+router.use(authService.allowedTo('admin', 'manger'));
 
 //******** Import End *********/
 

@@ -118,3 +118,27 @@ exports.deleteUsersValidator = [
   check('id').isMongoId().withMessage('Invalid Users Message'),
   validatorMiddelware,
 ];
+
+exports.updateLoggedUserDataValidator = [
+  body('name').custom((value, { req }) => {
+    req.body.slug = slugify(value);
+    return true;
+  }),
+  check('email')
+    .notEmpty()
+    .withMessage('email is required')
+    .isEmail()
+    .withMessage('invalid email address')
+    .custom(async (val) => {
+      if (await User.findOne({ email: val })) {
+        throw new Error('Email already Exist');
+      }
+      return true;
+    }),
+  // check('profileImg').optional(),
+  check('phone')
+    .optional()
+    .isMobilePhone(['ar-EG', 'ar-SA'])
+    .withMessage('invalid phone number only accept EGY and KSA phone numbers'),
+  validatorMiddelware,
+];

@@ -137,3 +137,17 @@ exports.updateLoggedUserPassword = asyncHandler(async (req, res, next) => {
   res.status(200).json({ data: user, token });
 });
 //****** Update User Logged Password  End*******/
+
+//****** Update User Logged Data .. without (password , role)  Start*******/
+// @ Route Get /api/v1/users/updateMyData
+// @ Access private/protected user
+exports.updateLoggedUserData = asyncHandler(async (req, res, next) => {
+  const updatedUser = await User.findByIdAndUpdate(
+    req.user._id,
+    { name: req.body.name, email: req.body.email, phone: req.body.phone },
+    { new: true },
+  );
+
+  res.status(200).json({ data: updatedUser });
+});
+//****** Update User Logged Data End*******/
