@@ -78,6 +78,7 @@ exports.protect = asyncHandler(async (req, res, next) => {
     );
   }
   // (2)
+  console.log('TOKEN =', token);
   const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY); //=> return {decoded => userId , expiration}
   console.log(decoded);
   // (3)

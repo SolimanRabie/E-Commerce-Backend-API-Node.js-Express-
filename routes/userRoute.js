@@ -16,6 +16,7 @@ const {
   getLoggedUserData,
   updateLoggedUserPassword,
   updateLoggedUserData,
+  deleteLoggedUserData,
 } = require('../services/userService');
 
 //*******validation middelware start*****//
@@ -39,6 +40,8 @@ router.get('/getMe', getLoggedUserData, getUser);
 router.put('/updateMyPassword', updateLoggedUserPassword);
 // @ Update user logged Data ...
 router.put('/updateMe', updateLoggedUserDataValidator, updateLoggedUserData);
+// @ Delete user logged Data ...
+router.delete('/deleteMe', deleteLoggedUserData);
 
 // @ Apply auth in all the blew routes
 router.use(authService.allowedTo('admin', 'manger'));

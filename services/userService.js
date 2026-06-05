@@ -119,7 +119,7 @@ exports.getLoggedUserData = asyncHandler(async (req, res, next) => {
 //****** Get Logged Data Start*******/
 
 //****** Update User Logged Password  Start*******/
-// @ Route Get /api/v1/users/updateMyPassword
+// @ Route Put /api/v1/users/updateMyPassword
 // @ Access private/protected user
 exports.updateLoggedUserPassword = asyncHandler(async (req, res, next) => {
   // 1) update user Password based on user payload (req.user._id)
@@ -139,7 +139,7 @@ exports.updateLoggedUserPassword = asyncHandler(async (req, res, next) => {
 //****** Update User Logged Password  End*******/
 
 //****** Update User Logged Data .. without (password , role)  Start*******/
-// @ Route Get /api/v1/users/updateMyData
+// @ Route Put /api/v1/users/updateMyData
 // @ Access private/protected user
 exports.updateLoggedUserData = asyncHandler(async (req, res, next) => {
   const updatedUser = await User.findByIdAndUpdate(
@@ -151,3 +151,13 @@ exports.updateLoggedUserData = asyncHandler(async (req, res, next) => {
   res.status(200).json({ data: updatedUser });
 });
 //****** Update User Logged Data End*******/
+
+//****** DeActivate Logged User Start*******/
+// @ Route Delete /api/v1/users/deleteMe
+// @ Access private/protected user
+exports.deleteLoggedUserData = asyncHandler(async (req, res, next) => {
+  await User.findByIdAndUpdate(req.user._id, { active: false });
+
+  res.status(204).json({ status: 'success' });
+});
+//****** DeActivate Logged User End *******/
